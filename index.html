@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThriveMed — Set Targets</title>
+  <style>
+    :root{
+      --bg:#f7f9fc; --card:#ffffff; --text:#0b1220; --muted:#6b7280;
+      --blue:#1e88e5; --border:#e6eaf0; --slate:#1f2937; --shadow:0 12px 30px rgba(16,24,40,.06);
+      --grad: radial-gradient(1200px 600px at 0% -20%, #e8f1ff 0%, transparent 50%);
+    }
+    *{box-sizing:border-box}
+    body{font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+          margin:0; background:var(--bg); color:var(--text);}
+    .hero{position:relative; padding:28px 24px 12px; background:var(--grad);}
+    .wrap{max-width:1120px; margin:0 auto;}
+    .brand{display:flex; align-items:center; gap:12px;}
+    .brand img{height:40px; width:auto; display:block;}
+    .title{font-size:28px; font-weight:800; margin:10px 0 0;}
+    .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+    .card{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:18px; box-shadow:var(--shadow);}
+    h3{margin:0 0 10px; font-size:18px;}
+    label{display:block; font-size:13px; color:var(--muted); margin-top:10px;}
+    input, select{width:100%; padding:12px 12px; border:1px solid var(--border); border-radius:12px; font-size:14px; background:#fff;}
+    .btns{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;}
+    button{padding:12px 16px; border:none; border-radius:12px; font-weight:700; cursor:pointer;}
+    .primary{background:var(--blue); color:#fff;}
+    .ghost{background:#fff; border:1px solid var(--border); color:var(--text);}
+    .seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:#fff;}
+    .seg button{background:#fff; color:#0b1220; padding:8px 14px; border-right:1px solid var(--border)}
+    .seg button:last-child{border-right:none}
+    .seg button.active{background:var(--blue); color:#fff}
+    .badge{display:inline-block; background:#eef2ff; color:#3730a3; border:1px solid #e0e7ff; padding:4px 10px; border-radius:999px; font-size:12px;}
+    .sliders{display:none; margin-top:10px}
+    .sliders .row{display:grid; grid-template-columns:140px 1fr 60px; gap:12px; align-items:center; margin:6px 0}
+    input[type="range"]{width:100%; accent-color: var(--blue)}
+    .divider{height:1px; background:var(--border); margin:12px 0}
+    .kpi{display:flex; flex-wrap:wrap; gap:12px; margin-top:8px}
+    .kbox{background:#f1f5f9; border:1px solid #e2e8f0; border-radius:14px; padding:12px 14px; min-width:170px}
+    .kbox .lab{font-size:12px; color:#64748b}
+    .kbox .val{font-size:18px; font-weight:800}
+    table{width:100%; border-collapse:collapse; margin-top:14px}
+    th, td{border-bottom:1px solid var(--border); padding:10px 12px; text-align:right; font-size:14px}
+    th{text-align:left; color:#475569}
+    .results{display:none; position:relative}
+    .note{color:var(--muted); font-size:13px; margin-top:8px}
+    
+    @media (max-width: 940px){ .grid{grid-template-columns:1fr} .sliders .row{grid-template-columns:1fr 1fr 60px} }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="wrap">
+      <div class="brand"><img src="data:image/png;base64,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" alt="ThriveMed icon"></div>
+      <div class="title">Set Targets</div>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding:18px 24px 90px;">
+    <div class="grid">
+      <div class="card">
+        <h3>Current</h3>
+        <div class="grid">
+          <div>
+            <label>Weight (lb)</label>
+            <input id="curWeightLb" type="number" placeholder="e.g., 225">
+          </div>
+          <div>
+            <label>Body Fat %</label>
+            <input id="curBf" type="number" placeholder="e.g., 30">
+          </div>
+        </div>
+        <div class="grid">
+          <div>
+            <label>Sex (for water target)</label>
+            <select id="sex">
+              <option value="unspecified" selected>Prefer not to say</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div>
+            <label>Activity Level</label>
+            <select id="activity">
+              <option value="1.2">Sedentary (1.2)</option>
+              <option value="1.375">Light (1.375)</option>
+              <option value="1.55" selected>Moderate (1.55)</option>
+              <option value="1.725">Very Active (1.725)</option>
+              <option value="1.9">Athlete (1.9)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Goal</h3>
+        <div class="grid">
+          <div>
+            <label>Target Body Fat %</label>
+            <input id="targetBf" type="number" placeholder="e.g., 22">
+          </div>
+          <div>
+            <label>Optional: Target Weight (lb)</label>
+            <input id="targetWeightLb" type="number" placeholder="leave empty to auto-calc">
+          </div>
+        </div>
+        <div class="grid">
+          <div>
+            <label>Lean Mass Change over period</label>
+            <select id="leanChange">
+              <option value="0" selected>Maintain (0%)</option>
+              <option value="0.5">+0.5%</option>
+              <option value="1">+1%</option>
+              <option value="-0.5">-0.5%</option>
+            </select>
+          </div>
+          <div>
+            <label>Timeframe</label>
+            <select id="months">
+              <option value="1">1 month</option>
+              <option value="2">2 months</option>
+              <option value="3">3 months</option>
+              <option value="4">4 months</option>
+              <option value="5">5 months</option>
+              <option value="6" selected>6 months</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Macro Strategy</h3>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="seg" id="presetSeg">
+          <button data-preset="balanced" class="active">Balanced</button>
+          <button data-preset="highp">High‑Protein</button>
+          <button data-preset="lowcarb">Low‑Carb</button>
+          <button data-preset="custom">Custom</button>
+        </div>
+        <span class="badge" id="pctBadge">Protein 30% • Carbs 40% • Fat 30%</span>
+      </div>
+
+      <div class="sliders" id="customSliders">
+        <div class="row">
+          <div>Protein %</div>
+          <input type="range" id="pPct" min="10" max="60" step="1" value="30">
+          <div><span id="pPctVal">30</span>%</div>
+        </div>
+        <div class="row">
+          <div>Carbs %</div>
+          <input type="range" id="cPct" min="5" max="70" step="1" value="40">
+          <div><span id="cPctVal">40</span>%</div>
+        </div>
+        <div class="row">
+          <div>Fat %</div>
+          <input type="range" id="fPct" min="20" max="60" step="1" value="30">
+          <div><span id="fPctVal">30</span>%</div>
+        </div>
+
+        <div class="divider"></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between">
+          <div style="font-weight:700">Water Strategy</div>
+          <div class="seg" id="waterSeg">
+            <button data-water="calc" class="active">Calculated</button>
+            <button data-water="custom">Custom</button>
+          </div>
+        </div>
+        <div class="row" id="waterCustomRow" style="display:none">
+          <div>Custom Water (oz/day)</div>
+          <input type="number" id="waterCustomOz" placeholder="e.g., 120" value="120">
+          <div>oz</div>
+        </div>
+
+        <div class="note" id="sumNote">Total: 100%</div>
+      </div>
+
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <label>Fiber target</label>
+          <select id="fiberRule">
+            <option value="fixed30" selected>30 g/day</option>
+            <option value="per1000">14 g per 1000 kcal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="primary" id="calcBtn">Calculate Plan</button>
+        <button class="ghost" id="resetBtn">Reset</button>
+      </div>
+      <div class="note">BMR via Katch–McArdle (lean mass only); TDEE = BMR × activity; fat energy ≈ 3500 kcal per lb.</div>
+    </div>
+
+    <div class="card results" id="results">
+      <h3>Results — Daily Calories, Macros & Water</h3>
+      <div class="kpi" id="kpi"></div>
+      <div class="note" id="assumps"></div>
+
+      <h3 style="margin-top:16px;">Glide Path</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Calories</th>
+            <th>Protein (g)</th>
+            <th>Carbs (g)</th>
+            <th>Fat (g)</th>
+            <th>Fiber (g)</th>
+            <th>Body Fat %</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="btns" style="justify-content:flex-end;margin-top:14px">
+        <button class="primary" id="setTargetBtn">Set Target</button>
+      </div>
+    </div>
+  </div>
+
+  
+<script>
+const presets = { balanced:{p:30,c:40,f:30}, highp:{p:35,c:35,f:30}, lowcarb:{p:30,c:20,f:50}, custom:null };
+let activePreset = "balanced";
+let waterMode = "calc";
+
+function updateBadge(){
+  let p,c,f;
+  if(activePreset==='custom'){ p=+pPct.value; c=+cPct.value; f=+fPct.value; }
+  else { ({p,c,f} = presets[activePreset]); }
+  document.getElementById('pctBadge').textContent = `Protein ${p}% • Carbs ${c}% • Fat ${f}%`;
+}
+document.querySelectorAll('#presetSeg button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#presetSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); activePreset = btn.dataset.preset;
+    const sliders = document.getElementById('customSliders');
+    if(activePreset==='custom') sliders.style.display='block'; else { 
+      sliders.style.display='none'; const pc = presets[activePreset]; pPct.value=pc.p; cPct.value=pc.c; fPct.value=pc.f; syncSliderLabels();
+    }
+    updateBadge();
+  });
+});
+
+// Water strategy toggle
+document.querySelectorAll('#waterSeg button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#waterSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); 
+    waterMode = btn.dataset.water;
+    document.getElementById('waterCustomRow').style.display = waterMode==='custom' ? 'grid' : 'none';
+  });
+});
+
+function syncSliderLabels(){
+  pPctVal.textContent=pPct.value; cPctVal.textContent=cPct.value; fPctVal.textContent=fPct.value;
+  const total = (+pPct.value)+(+cPct.value)+(+fPct.value);
+  sumNote.textContent = `Total: ${total}%`; sumNote.style.color = total===100 ? '#64748b' : '#b91c1c';
+  updateBadge();
+}
+['pPct','cPct','fPct'].forEach(id=> document.getElementById(id).addEventListener('input', syncSliderLabels));
+syncSliderLabels();
+
+// Helpers
+const OZ_PER_LITER = 33.814;
+function kgFromLb(lb){ return Number(lb||0) * 0.45359237; }
+function bmrKatch(leanKg){ return 370 + 21.6 * leanKg; }
+function macrosFromPct(kcal, pct){ return { p: Math.round((pct.p/100 * kcal)/4), c: Math.round((pct.c/100 * kcal)/4), f: Math.round((pct.f/100 * kcal)/9) }; }
+function currentPct(){ return activePreset==='custom' ? {p:+pPct.value,c:+cPct.value,f:+fPct.value} : presets[activePreset]; }
+// Water: IOM AI or 35 mL/kg (higher)
+function waterTargetLiters(sex, weightLb){ 
+  const kg = kgFromLb(weightLb);
+  const ai = sex==='male' ? 3.7 : (sex==='female' ? 2.7 : 3.2);
+  const weightBased = kg * 0.035;
+  return Math.max(ai, weightBased);
+}
+
+function calc(){
+  const curWeightLb = +document.getElementById('curWeightLb').value||0;
+  const curBf = +document.getElementById('curBf').value||0;
+  const sex = document.getElementById('sex').value;
+  const activity = +document.getElementById('activity').value;
+  const targetBf = +document.getElementById('targetBf').value||0;
+  const targetWeightLbInput = +document.getElementById('targetWeightLb').value||0;
+  const leanChange = +document.getElementById('leanChange').value||0;
+  const months = +document.getElementById('months').value||6;
+  const fiberRule = document.getElementById('fiberRule').value;
+
+  if(!curWeightLb || !curBf || !targetBf){ alert('Please enter current weight (lb), current body fat %, and target body fat %.'); return; }
+
+  const pct = currentPct(); if(pct.p+pct.c+pct.f!==100){ alert('Macro percentages must total 100%.'); return; }
+
+  // Composition
+  const curFMLb = curWeightLb*(curBf/100);
+  const curLMLb = curWeightLb - curFMLb;
+  const curLMkg = kgFromLb(curLMLb);
+
+  const tbf = targetBf/100;
+  const targetLMLb = curLMLb*(1+(leanChange/100));
+  let targetWeightLb = targetWeightLbInput || (targetLMLb + (tbf/(1-tbf))*targetLMLb);
+
+  const fatToLoseLb = Math.max(0, curFMLb - ((tbf/(1-tbf))*targetLMLb));
+
+  // Energy
+  const weeks = Math.round(months*4.345);
+  const totalDeficit = fatToLoseLb * 3500;
+  const dailyDeficit = totalDeficit / (weeks*7);
+
+  const bmr = bmrKatch(curLMkg);
+  const tdee = bmr * activity;
+  const targetCalories = Math.max(1200, Math.round(tdee - dailyDeficit));
+
+  // Water target
+  let waterL, waterOz;
+  if(waterMode==='custom'){
+    const customOz = Math.max(0, +document.getElementById('waterCustomOz').value || 0);
+    waterOz = Math.round(customOz);
+    waterL = customOz / OZ_PER_LITER;
+  } else {
+    waterL = waterTargetLiters(sex, curWeightLb);
+    waterOz = Math.round(waterL * OZ_PER_LITER);
+  }
+
+  const fiberG = (fiberRule==='per1000') ? Math.round((targetCalories/1000)*14) : 30;
+
+  // Glide path
+  const phasesMeta = [{label:'Now',frac:0}, {label:'3 Months',frac:0.5}, {label:'6 Months',frac:1}];
+  function phaseState(frac){
+    const lmLb = curLMLb + (targetLMLb - curLMLb)*frac;
+    const fmLb = curFMLb - fatToLoseLb*frac;
+    const wtLb = lmLb + fmLb;
+    const bfPct = wtLb>0 ? (fmLb/wtLb)*100 : 0;
+    const startKcal = Math.max(1200, tdee - dailyDeficit*0.7);
+    const kcal = Math.round(frac===0 ? startKcal : (frac===1 ? targetCalories : (startKcal+targetCalories)/2));
+    const m = macrosFromPct(kcal, pct);
+    const fi = (fiberRule==='per1000') ? Math.round((kcal/1000)*14) : fiberG;
+    return {label:frac===0?'Now':(frac===1?'6 Months':'3 Months'), kcal, p:m.p, c:m.c, f:m.f, fi, bfPct};
+  }
+  const phases = phasesMeta.map(p=>phaseState(p.frac));
+
+  // KPIs
+  const mNow = macrosFromPct(targetCalories, pct);
+  document.getElementById('kpi').innerHTML = `
+    <div class="kbox"><div class="lab">Target Weight</div><div class="val">${targetWeightLb.toFixed(1)} lb</div></div>
+    <div class="kbox"><div class="lab">Fat to Lose</div><div class="val">${fatToLoseLb.toFixed(1)} lb</div></div>
+    <div class="kbox"><div class="lab">Daily Calories</div><div class="val">${targetCalories} kcal</div></div>
+    <div class="kbox"><div class="lab">Protein</div><div class="val">${mNow.p} g</div></div>
+    <div class="kbox"><div class="lab">Carbs</div><div class="val">${mNow.c} g</div></div>
+    <div class="kbox"><div class="lab">Fat</div><div class="val">${mNow.f} g</div></div>
+    <div class="kbox"><div class="lab">Fiber</div><div class="val">${fiberG} g</div></div>
+    <div class="kbox"><div class="lab">Water Target</div><div class="val">${waterOz} oz (${waterL.toFixed(2)} L)</div></div>
+  `;
+
+  document.getElementById('assumps').textContent =
+    `Water target: ${waterMode==='custom' ? 'Custom (user-entered) amount' : 'Calculated = max(IOM AI by sex, 35 mL/kg)'}; Macro strategy: Protein ${pct.p}% • Carbs ${pct.c}% • Fat ${pct.f}%.`;
+
+  // Table
+  const tbody = document.getElementById('tbody'); tbody.innerHTML = '';
+  phases.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.label}</td>
+      <td>${p.kcal}</td>
+      <td>${p.p}</td>
+      <td>${p.c}</td>
+      <td>${p.f}</td>
+      <td>${p.fi}</td>
+      <td>${p.bfPct.toFixed(1)}%</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('results').style.display='block';
+}
+
+function resetAll(){
+  ['curWeightLb','curBf','targetBf','targetWeightLb'].forEach(id=> document.getElementById(id).value='');
+  document.getElementById('sex').value='unspecified';
+  document.getElementById('activity').value='1.55';
+  document.getElementById('leanChange').value='0';
+  document.getElementById('months').value='6';
+  document.getElementById('fiberRule').value='fixed30';
+  activePreset='balanced';
+  waterMode='calc';
+  document.querySelectorAll('#presetSeg button').forEach(b=>b.classList.remove('active'));
+  document.querySelector('#presetSeg button[data-preset="balanced"]').classList.add('active');
+  document.getElementById('customSliders').style.display='none';
+  document.querySelectorAll('#waterSeg button').forEach(b=>b.classList.remove('active'));
+  document.querySelector('#waterSeg button[data-water="calc"]').classList.add('active');
+  document.getElementById('waterCustomRow').style.display='none';
+  const pc=presets[activePreset]; pPct.value=pc.p; cPct.value=pc.c; fPct.value=pc.f; syncSliderLabels(); updateBadge();
+  document.getElementById('results').style.display='none';
+}
+
+document.getElementById('calcBtn').addEventListener('click', calc);
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+document.getElementById('setTargetBtn').addEventListener('click', ()=> alert('Targets saved! (hook to backend)'));
+updateBadge();
+</script>
+</body>
+</html>
